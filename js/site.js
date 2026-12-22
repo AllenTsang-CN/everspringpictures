@@ -74,7 +74,7 @@
 
   var success = document.querySelector("[data-form-success]");
   var fallback = document.querySelector("[data-mailto-fallback]");
-  var address = "allentsang@everspringpictures.com";
+  var address = "info@everspringpictures.com";
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
