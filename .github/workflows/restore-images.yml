@@ -1,0 +1,30 @@
+name: restore-images
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '_upload/**'
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode posters and verify SHA-256
+        run: |
+          mkdir -p images
+          base64 -d _upload/kung-fu-kid.jpg.b64 > images/kung-fu-kid.jpg
+          base64 -d _upload/iam2.jpg.b64 > images/iam2.jpg
+          sha256sum images/kung-fu-kid.jpg images/iam2.jpg
+          echo "69ba584a40a627d1933a30b333a486ca300d01525537f55dffed3a674a8ca681  images/kung-fu-kid.jpg" | sha256sum -c -
+          echo "69ba584a40a627d1933a30b333a486ca300d01525537f55dffed3a674a8ca681  images/iam2.jpg" | sha256sum -c -
+      - name: Commit decoded posters and clean up
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r -q _upload
+          git rm -q .github/workflows/restore-images.yml
+          git add images/kung-fu-kid.jpg images/iam2.jpg
+          git commit -m "Add The Kung Fu Kid North American poster (byte-exact) and remove upload helpers"
+          git push origin HEAD:main
